@@ -1,0 +1,53 @@
+PYTHON CODE :
+ # Crime Pattern Prediction using Random Forest Classifier
+ # Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split 
+from sklearn.ensemble import RandomForestClassifier 
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report 
+import matplotlib.pyplot as plt
+import seaborn as sns
+# 1. LOAD DATASET
+df = pd.read_csv("crime.csv")
+print("Dataset Preview:") 
+print(df.head())
+ #2.DATAPREPROCESSING
+le_area = LabelEncoder() 
+le_crime = LabelEncoder()
+df["Area"] = le_area.fit_transform(df["Area"]) 
+df["Crime_Type"] = le_crime.fit_transform(df["Crime_Type"])
+# 3. FEATURES & TARGET
+X = df[["Area", "Hour", "Day", "Month"]] 
+y = df["Crime_Type"]
+# 4. TRAIN-TEST SPLIT
+X_train, X_test, y_train, y_test = train_test_split( X, y, test_size=0.2, random_state=42 )
+# 5. MODEL TRAINING
+model = RandomForestClassifier(n_estimators=100, random_state=42) 
+model.fit(X_train, y_train)
+# 6. PREDICTION
+y_pred = model.predict(X_test)
+# 7. EVALUATION
+accuracy = accuracy_score(y_test, y_pred) 
+print("\nAccuracy:", accuracy) 
+print("\nConfusion Matrix:")
+cm = confusion_matrix(y_test, y_pred) 
+print(cm)
+print("\nClassification Report:") 
+print(classification_report(y_test, y_pred))
+ # 8. CONFUSION MATRIX VISUALIZATION
+plt.figure(figsize=(6,4))
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues") 
+plt.title("Confusion Matrix")
+plt.xlabel("Predicted") 
+plt.ylabel("Actual") 
+plt.show()
+ # 9. SAMPLE PREDICTION (USER INPUT)
+ print("\nEnter Crime Details for Prediction:") 
+ area = int(input("Area (encoded value): ")) 
+ hour = int(input("Hour (0-23): "))
+day = int(input("Day (0-6): "))
+month = int(input("Month (1-12): "))
+user_data = pd.DataFrame([[area, hour, day, month]], columns=X.columns) 
+prediction = model.predict(user_data)
+print("\nPredicted Crime Type:", le_crime.inverse_transform(prediction)[0])
